@@ -1,0 +1,32 @@
+{
+  "gas.png" : {
+    "date" : "2026-11-02",
+    "tax" : "2.15",
+    "total" : "38.01",
+    "vendor" : "SUNRISE FUEL"
+  },
+  "grocery.png" : {
+    "date" : "2026-11-14",
+    "tax" : "1.40",
+    "total" : "18.94",
+    "vendor" : "FRESH HARVEST MARKET"
+  },
+  "hardware.png" : {
+    "date" : "2026-09-21",
+    "tax" : "4.14",
+    "total" : "54.62",
+    "vendor" : "IRON HAMMER HARDWARE"
+  },
+  "no-tax.png" : {
+    "date" : "2026-08-27",
+    "tax" : null,
+    "total" : "36.50",
+    "vendor" : "QUIET CORNER BOOKS"
+  },
+  "restaurant.png" : {
+    "date" : "2026-10-09",
+    "tax" : "3.40",
+    "total" : "53.90",
+    "vendor" : "GOLDEN SPOON"
+  }
+}

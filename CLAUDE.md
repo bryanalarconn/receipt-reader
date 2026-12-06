@@ -33,7 +33,7 @@ This file is a map, not a brain. Keep it under ~100 lines.
 The project's check. Verify-on-stop makes the agent run it before saying done after code changes.
 Serious projects (own PR and CI rules) add a line `Index: own` so their journal index lives in the project.
 
-Check: <command that runs this project's tests>
+Check: swift test
 
 ## graphify
 - A code graph of this repo is in `graphify-out/` (gitignored, local only).

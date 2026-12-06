@@ -4,3 +4,6 @@ notes-private/
 .DS_Store
 .serena/
 graphify-out/
+.build/
+.swiftpm/
+*.xcodeproj
