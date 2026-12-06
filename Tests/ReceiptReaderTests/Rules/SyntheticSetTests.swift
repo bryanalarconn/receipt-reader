@@ -3,7 +3,8 @@ import ReceiptTools
 import Testing
 @testable import ReceiptReader
 
-struct SyntheticSetTests {
+extension VisionTests {
+@Suite struct SyntheticSetTests {
     static let dir = RepoPaths.root().appendingPathComponent("Tests/Fixtures/synthetic")
     static let today = Date(timeIntervalSince1970: 1_796_515_200)  // 2026-12-06 UTC
 
@@ -18,4 +19,5 @@ struct SyntheticSetTests {
         #expect(FieldMatch.money(expected: e.tax, got: r.tax.value))
         if name == "grocery.png" { try assertMatchesSchema(r.jsonData()) }
     }
+}
 }

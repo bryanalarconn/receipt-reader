@@ -3,16 +3,13 @@ import Foundation
 import Vision
 
 struct TextRecognizer: Sendable {
-    // Concurrent Vision requests in one process can hang (0% CPU); run one at a time.
-    private static let visionLock = NSLock()
-
     /// Lines ordered top to bottom, then left to right.
     func recognize(_ image: CGImage) throws -> [TextLine] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
         request.recognitionLanguages = ["en-US"]
-        try Self.visionLock.withLock { try VNImageRequestHandler(cgImage: image, options: [:]).perform([request]) }
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
 
         let lines: [TextLine] = (request.results ?? []).compactMap { obs in
             guard let top = obs.topCandidates(1).first else { return nil }

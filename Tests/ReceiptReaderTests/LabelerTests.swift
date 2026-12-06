@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import ReceiptReader
-import SyntheticRender
 import Testing
 @testable import ReceiptTools
 
@@ -9,8 +8,8 @@ struct LabelerTests {
     func makeDir(_ names: [String]) throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for (i, n) in names.enumerated() {
-            try writePNG(renderTextImage(rows: [RenderRow(left: "R\(i)")], width: 200 + i), to: dir.appendingPathComponent(n))
+        for n in names {
+            try FileManager.default.copyItem(at: RepoPaths.root().appendingPathComponent("Tests/Fixtures/synthetic/gas.png"), to: dir.appendingPathComponent(n))
         }
         return dir
     }

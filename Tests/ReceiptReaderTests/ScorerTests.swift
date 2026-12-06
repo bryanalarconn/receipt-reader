@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import ReceiptReader
-import SyntheticRender
 import Testing
 @testable import ReceiptTools
 
@@ -13,7 +12,7 @@ struct ScorerTests {
         var exp: ExpectedFile = [:]
         for i in 0..<n {
             let name = "r\(i).png"
-            try writePNG(renderTextImage(rows: [RenderRow(left: "R\(i)")], width: 200 + i), to: dir.appendingPathComponent(name))
+            try FileManager.default.copyItem(at: RepoPaths.root().appendingPathComponent("Tests/Fixtures/synthetic/gas.png"), to: dir.appendingPathComponent(name))
             exp[name] = ExpectedEntry(vendor: "SHOP", date: "2026-01-01", total: "1.00", tax: "0.10")
         }
         try JSONEncoder().encode(exp).write(to: dir.appendingPathComponent("expected.json"))

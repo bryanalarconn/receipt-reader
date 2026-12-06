@@ -3,7 +3,8 @@ import Testing
 import SyntheticRender
 @testable import ReceiptReader
 
-struct TextRecognizerTests {
+extension VisionTests {
+@Suite struct TextRecognizerTests {
     private func norm(_ s: String) -> String { s.trimmingCharacters(in: .whitespaces).lowercased() }
 
     @Test func readsRowsInOrder() throws {
@@ -29,4 +30,5 @@ struct TextRecognizerTests {
         let image = renderTextImage(rows: [])
         #expect(try TextRecognizer().recognize(image).isEmpty)
     }
+}
 }

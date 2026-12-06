@@ -12,4 +12,5 @@ Spec `specs/active/v1-photo-to-fields.md` (issue #1): steps 1-5 built and shippe
 2. Step 7: tune the rules until `swift run receipt-score --dir ~/ReceiptPhotos` passes 90%. Fresh chat, `/orchestrate`.
 
 ## Open questions
-- The `swift test` hang in step 5 was fixed by serializing Vision calls but never reproduced. If a test run stalls at 0% CPU again, look there first.
+- Any new test that calls Vision or CoreText must go under the `VisionTests` serialized parent, or `swift test` can hang at 0% CPU again.
+- Library callers that run many `read` calls in parallel from Swift concurrency could hit the same thread-pool starvation; not seen outside tests yet. Watch for it in step 7 and in QuickInvoice later.
