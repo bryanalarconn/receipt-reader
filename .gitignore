@@ -1,0 +1,6 @@
+.env*
+private/
+notes-private/
+.DS_Store
+.serena/
+graphify-out/
