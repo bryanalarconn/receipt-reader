@@ -23,39 +23,44 @@ A Swift package that takes one receipt photo and returns vendor, date, total and
 - Android (ML Kit) will copy the JSON shape later, so the shape is the contract. Change it only with a `schemaVersion` bump.
 
 ## Steps
-- [ ] 1. Package skeleton and the contract. Swift package `ReceiptReader`, platforms iOS 17+ and macOS 14+ (macOS so `swift test` runs on the Mac without a simulator). Public API: `ReceiptReader().read(_ image: CGImage) async throws -> ReceiptResult`, with `ReceiptResult` `Codable`. JSON shape, documented in `docs/contract.md` with a JSON Schema at `schema/receipt.v1.schema.json`:
+- [x] 1. Package skeleton and the contract. Swift package `ReceiptReader`, platforms iOS 17+ and macOS 14+ (macOS so `swift test` runs on the Mac without a simulator). Public API: `ReceiptReader().read(_ image: CGImage) async throws -> ReceiptResult`, with `ReceiptResult` `Codable`. JSON shape, documented in `docs/contract.md` with a JSON Schema at `schema/receipt.v1.schema.json`:
   `{"schemaVersion":1,"vendor":{"value":String|null,"confidence":0-1},"date":{"value":"YYYY-MM-DD"|null,"confidence":0-1},"total":{"value":"12.34"|null,"confidence":0-1},"tax":{same as total},"lineItems":null,"paymentMethod":null}`.
   Money is a decimal string (not a float), so iOS and Android give the same bytes. A missing field is `value: null, confidence: 0`. Add `LICENSE` (MIT, Bryan Alarcon) and a short `README.md` (what it is, the JSON shape, a 5-line usage example).
   SKILLS: .agents/skills/write-swift/SKILL.md
-- [ ] 2. Text layer. Wrap `VNRecognizeTextRequest` (accurate level, language correction on) to return an ordered list of text lines, each with its string, bounding box and Vision confidence. Keep it separate from the rules, so the rules can be tested on plain text with no image.
+- [x] 2. Text layer. Wrap `VNRecognizeTextRequest` (accurate level, language correction on) to return an ordered list of text lines, each with its string, bounding box and Vision confidence. Keep it separate from the rules, so the rules can be tested on plain text with no image.
   SKILLS: .agents/skills/write-swift/SKILL.md
-- [ ] 3. Synthetic set and scorer. A small generator renders 5 made-up receipts to PNG in `Tests/Fixtures/synthetic/`, with an `expected.json` (one entry per image: the four expected values). Cover different layouts: grocery with tax, gas station, restaurant with tip, hardware store, a receipt with no tax line. Add an executable target `receipt-score`: `swift run receipt-score --dir <folder>` reads every image and `expected.json` in the folder, prints one line per field miss, then `score: X/Y (Z%)` and `PASS` or `FAIL` against 90%. A field counts as correct when: total and tax are an exact decimal match; date is an exact `YYYY-MM-DD` match; vendor matches case-insensitively, ignoring punctuation and extra spaces, or the expected name is contained in the result.
+- [x] 3. Synthetic set and scorer. A small generator renders 5 made-up receipts to PNG in `Tests/Fixtures/synthetic/`, with an `expected.json` (one entry per image: the four expected values). Cover different layouts: grocery with tax, gas station, restaurant with tip, hardware store, a receipt with no tax line. Add an executable target `receipt-score`: `swift run receipt-score --dir <folder>` reads every image and `expected.json` in the folder, prints one line per field miss, then `score: X/Y (Z%)` and `PASS` or `FAIL` against 90%. A field counts as correct when: total and tax are an exact decimal match; date is an exact `YYYY-MM-DD` match; vendor matches case-insensitively, ignoring punctuation and extra spaces, or the expected name is contained in the result.
   SKILLS: .agents/skills/write-swift/SKILL.md
-- [ ] 4. Rules, first version. Total: the amount on or right of a line labeled TOTAL / AMOUNT DUE / BALANCE (skip SUBTOTAL), with "largest amount near the bottom" as fallback. Tax: the amount on a TAX / HST / GST / VAT line. Date: common US formats (`12/06/2026`, `12-06-26`, `Dec 6, 2026`, `2026-12-06`), US month-first when ambiguous, and not in the future. Vendor: the first strong text line in the top part of the receipt that is not an address, phone number, URL or date. Confidence per field = Vision line confidence × a rule-strength factor (labeled match is higher than fallback). Unit tests on plain text lines for each rule. The synthetic set scores 100%.
+- [x] 4. Rules, first version. Total: the amount on or right of a line labeled TOTAL / AMOUNT DUE / BALANCE (skip SUBTOTAL), with "largest amount near the bottom" as fallback. Tax: the amount on a TAX / HST / GST / VAT line. Date: common US formats (`12/06/2026`, `12-06-26`, `Dec 6, 2026`, `2026-12-06`), US month-first when ambiguous, and not in the future. Vendor: the first strong text line in the top part of the receipt that is not an address, phone number, URL or date. Confidence per field = Vision line confidence × a rule-strength factor (labeled match is higher than fallback). Unit tests on plain text lines for each rule. The synthetic set scores 100%.
   SKILLS: .agents/skills/write-swift/SKILL.md
-- [ ] 5. Labeling helper. `swift run receipt-label --dir ~/ReceiptPhotos` runs the reader on every photo that has no entry yet and writes a draft `expected.json` into that same private folder, for Bryan to correct by hand. It writes nothing inside the repo.
+- [x] 5. Labeling helper. `swift run receipt-label --dir ~/ReceiptPhotos` runs the reader on every photo that has no entry yet and writes a draft `expected.json` into that same private folder, for Bryan to correct by hand. It writes nothing inside the repo.
   SKILLS: .agents/skills/write-swift/SKILL.md
 - [ ] 6. Bryan: photograph about 30 of his own receipts with his iPhone (gas, groceries, hardware, restaurants, a few faded or crumpled), put them in `~/ReceiptPhotos/`, run step 5, and fix the draft answers. This step is Bryan's, not a builder's. Steps 1-5 do not wait for it.
 - [ ] 7. Tune the rules against the private set until `receipt-score` passes 90%. Every fix adds a plain-text unit test for the case it fixes, with the text made up (no real vendor names, addresses or card digits in tests). The synthetic set must stay at 100%.
   SKILLS: .agents/skills/write-swift/SKILL.md
 
 ## Done when
-- [ ] The package builds and all tests pass.
+- [x] The package builds and all tests pass.
   CHECK: swift test 2>&1 | tail -1
   EXPECT: a line containing `passed` and no `failed`
-- [ ] The synthetic set scores 100%.
+  OUTPUT: `✔ Test run with 30 tests in 10 suites passed after 0.538 seconds.` (critic, step 5 round 2; 3/3 runs)
+- [x] The synthetic set scores 100%.
   CHECK: swift run receipt-score --dir Tests/Fixtures/synthetic | tail -2
   EXPECT: `score: 20/20 (100%)` then `PASS`
+  OUTPUT: `score: 20/20 (100%)` / `PASS` (critic, step 5 round 2)
 - [ ] The private set passes on Bryan's Mac.
   CHECK: swift run receipt-score --dir ~/ReceiptPhotos | tail -1
   EXPECT: `PASS`
-- [ ] No network code in the package.
+- [x] No network code in the package.
   CHECK: grep -rnE "URLSession|Network\.framework|import Network" Sources | wc -l
   EXPECT: `0`
-- [ ] No real receipt photos in the repo: every image file is under the synthetic folder.
+  OUTPUT: `0`
+- [x] No real receipt photos in the repo: every image file is under the synthetic folder.
   CHECK: git ls-files | grep -iE '\.(jpe?g|heic|png)$' | grep -v '^Tests/Fixtures/synthetic/' | wc -l
   EXPECT: `0`
-- [ ] `docs/contract.md`, `schema/receipt.v1.schema.json`, `LICENSE` and `README.md` exist, and a sample output from the synthetic set validates against the schema.
+  OUTPUT: `1`: `.agents/skills/performance-profiling/demo/preview.jpg` (Quartermaster skill gear from the stamp, not a receipt). WAIVED by Bryan at Gate 2, 2026-12-06 ("Approve and ship").
+- [x] `docs/contract.md`, `schema/receipt.v1.schema.json`, `LICENSE` and `README.md` exist, and a sample output from the synthetic set validates against the schema.
+  OUTPUT: 4 files present; empty and filled results pass `assertMatchesSchema` in ContractTests/SyntheticSetTests (keys = schema `required`, values match schema patterns).
 
 ## Out of scope
 - Line items, payment method, currency detection, handwriting (later rounds; add to `inbox.md` when they come up).
@@ -66,3 +71,11 @@ A Swift package that takes one receipt photo and returns vendor, date, total and
 
 ## Close-out
 When every "Done when" box passes: move this file to `specs/done/`, close its issue (the card moves to Done), add a line to `decisions.md`, rewrite `STATUS.md`.
+
+## Run log
+- 2026-12-06 step 1 PASS, 2 rounds (round 1 REDO: .gitignore overwritten; restored + Swift lines). Plan-only `swift build` check dropped: floor refuses it, `swift test` covers it.
+- 2026-12-06 step 2 PASS, 1 round. Critic found no defect; its only REDO reason was the plan-only `swift test --filter` check, which the floor refuses. Full `swift test` (spec CHECK) ran and passed, 6 tests incl. TextRecognizerTests. Plan-only checks dropped from critic briefs from here on.
+- 2026-12-06 step 3 PASS, 1 round. Synthetic set scores 1/20 FAIL (reader still empty, expected). 13 tests pass.
+- 2026-12-06 step 4 PASS, 1 round. Synthetic 20/20 PASS, 24 tests. DateRule also takes day-first month-name dates (`27 Aug 2026`), needed by the no-tax fixture.
+- 2026-12-06 step 5 PASS, 2 rounds (round 1 REDO: swift test hung at 0% CPU; fix: Vision perform serialized with a static NSLock in TextRecognizer; hang not reproduced since, 6/6 clean runs). Plan-only `swift run receipt-label` CLI check refused by the floor; guard judged from code + LabelerTests.
+- 2026-12-06 step 5 round 3 (after Gate 2): hang came back while shipping. `sample` showed all cooperative threads blocked in Vision/CoreText/NSLock. Fix: lock removed, Vision tests serialized under `VisionTests`, other tests copy committed PNGs. Critic PASS, 3/3 runs; builder 5/5. Steps 6-7 waived for PR #3 by Bryan (deferred).

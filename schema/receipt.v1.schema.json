@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "receipt.v1.schema.json",
+  "title": "Receipt reader result, schema version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "vendor", "date", "total", "tax", "lineItems", "paymentMethod"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "vendor": { "$ref": "#/$defs/textField" },
+    "date": { "$ref": "#/$defs/dateField" },
+    "total": { "$ref": "#/$defs/moneyField" },
+    "tax": { "$ref": "#/$defs/moneyField" },
+    "lineItems": { "type": "null" },
+    "paymentMethod": { "type": "null" }
+  },
+  "$defs": {
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "textField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "dateField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "moneyField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"], "pattern": "^\\d+\\.\\d{2}$" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    }
+  }
+}

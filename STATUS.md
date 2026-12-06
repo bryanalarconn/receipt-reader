@@ -5,11 +5,12 @@ _Rewrite this file at the end of every session. Don't append._
 **Updated:** 2026-12-06
 
 ## Now
-Stamped and war-roomed. Spec written: `specs/active/v1-photo-to-fields.md` (issue #1, card Next). Approved 2026-12-06.
+Spec `specs/active/v1-photo-to-fields.md` (issue #1): steps 1-5 built and shipped (PR from `feat/v1-photo-to-fields`, no "Closes #1"). Synthetic set scores 20/20; 30 tests pass. It is a Swift package (library + Mac command-line tools), not an app.
 
 ## Next
-1. Build in a fresh session with plan mode (`/orchestrate`), steps 1-5 first.
-2. Bryan: photograph ~30 of his own receipts into `~/ReceiptPhotos/` (spec step 6). Builders don't wait for it.
+1. Bryan (step 6): photograph ~30 of his own receipts into `~/ReceiptPhotos/`, run `swift run receipt-label`, then correct the draft `expected.json` by hand.
+2. Step 7: tune the rules until `swift run receipt-score --dir ~/ReceiptPhotos` passes 90%. Fresh chat, `/orchestrate`.
 
 ## Open questions
-- `Check:` line in `CLAUDE.md` is still the placeholder; set it to `swift test` once the package exists (needs Bryan's yes).
+- Any new test that calls Vision or CoreText must go under the `VisionTests` serialized parent, or `swift test` can hang at 0% CPU again.
+- Library callers that run many `read` calls in parallel from Swift concurrency could hit the same thread-pool starvation; not seen outside tests yet. Watch for it in step 7 and in QuickInvoice later.
