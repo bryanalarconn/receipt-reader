@@ -9,7 +9,13 @@ struct TotalRuleTests {
         (["Store", "SUBTOTAL|10.00", "SUB TOTAL|10.00", "TOTAL TAX|1.00", "TOTAL|11.00"], "11.00"),
         (["Store", "AMOUNT DUE|7.25"], "7.25"),
         (["Store", "BALANCE|9.99"], "9.99"),
-        (["Store", "TOTAL|10.00", "TIP|2.00", "TOTAL|12.00"], "12.00"),
+        (["Store", "TOTAL|14.50", "TIP|3.50", "TOTAL|18.00"], "18.00"),
+        (["Store", "Sub. Total:|9.00", "Total:|9.41"], "9.41"),
+        (["Store", "Total|52.64", "Cash|-$52.64", "Amount Due|$0.00"], "52.64"),
+        (["Store", "Order Total|14.75", "Gift Card|14.75", "Balance Remaining: $22.25"], "14.75"),
+        (["Store", "TOTAL|15.46", "TOTAL SAVED:|$38.20"], "15.46"),
+        (["Store", "TOTAL|9.00", "CASH|20.00", "CHANGE|11.00", "TOTAL ITEMS|3.00"], "9.00"),
+        (["Store", "Subtotal|41. 07", "Total|47. 29"], "47.29"),
     ])
     func labeled(rows: [String], expected: String) {
         #expect(TotalRule.pick(PlainText.lines(rows))?.value == expected)

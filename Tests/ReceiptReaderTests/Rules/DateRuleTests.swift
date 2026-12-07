@@ -14,7 +14,12 @@ struct DateRuleTests {
         #expect(DateRule.pick(PlainText.lines(["Store", text]), today: Self.today)?.value == expected)
     }
 
-    @Test(arguments: ["12/07/2026", "13/45/2026", "02/30/2026", "no date here"])
+    @Test func codeLineDoesNotHideTheRealDate() {
+        let lines = PlainText.lines(["Store", "Receipt: 1-01-1-01-001303", "Date: 02/27/12 Time: 01:27"])
+        #expect(DateRule.pick(lines, today: Self.today)?.value == "2012-02-27")
+    }
+
+    @Test(arguments: ["12/07/2026", "13/45/2026", "02/30/2026", "no date here", "Tender Detail#: 1-01-1-01-001303"])
     func dropped(text: String) {
         #expect(DateRule.pick(PlainText.lines(["Store", text]), today: Self.today) == nil)
     }

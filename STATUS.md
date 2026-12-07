@@ -5,17 +5,18 @@ _Rewrite this file at the end of every session. Don't append._
 **Updated:** 2026-12-06
 
 ## Now
-Spec `specs/active/v1-photo-to-fields.md` (issue #1): steps 1-5 shipped in PR #3 (release `sprint-1`). Step 6 done with a public set instead of Bryan's own photos: 30 US receipts from WildReceipt sit in `~/ReceiptPhotos/` (`wr-001.jpeg`..`wr-030.jpeg`) with a hand-checked `expected.json`. It is a Swift package (library + Mac command-line tools), not an app.
+Spec `v1-photo-to-fields` is done (`specs/done/`, issue #1). Step 7 tuned the rules: the private set (30 WildReceipt receipts in `~/ReceiptPhotos/`) scores 108/120 (90%), PASS, up from 90/120. Synthetic set 20/20. 39 tests pass. Shipped as sprint-2.
 
 ## Next
-1. Step 7, fresh chat, `/orchestrate`: tune the rules until `swift run receipt-score --dir ~/ReceiptPhotos` passes 90%. Synthetic set stays 100%.
-2. Then close out the spec (move to `specs/done/`, close issue #1).
+1. Bryan: decide whether to make the repo public (spec: his call once v1 passes).
+2. Optional hardening, if wanted: the score sits exactly on the 90% line, so one regression fails it. Candidates: "10% off" row read as tax when no tax label; negative amount dropped; zero BALANCE picked when no TOTAL row; tests for BEFORE TAX / PRE-TAX / EXCL exclusions.
+3. Later rounds (spec out of scope): line items, payment method, Android port, QuickInvoice v2 dependency.
 
 ## Open questions
-- WildReceipt has no stated license ("N/A" in MMOCR). Fine for private local testing; never commit or redistribute its images or labels.
-- Labels: vendor is the printed store name (scorer accepts a read that contains it); tax line printed = its value, `0.00` included, no tax line = `null`; total = last printed total line, tip below it not added.
-- Any new test that calls Vision or CoreText must go under the `VisionTests` serialized parent, or `swift test` can hang at 0% CPU.
-- Many parallel `read` calls from library callers could hit the same thread-pool starvation; watch for it in step 7.
+- No margin at 90%. The vendor rule "a much taller top line wins" (1.8x) was set on two receipts; most likely to be fitted to this set.
+- 12 misses left: mostly OCR-garbled store names; wr-002 total (digit misread), wr-005 tax (not in OCR), wr-006 vendor and date, wr-009 vendor (scorer spacing), wr-014 total (tilt pairs total with cash row), wr-018 tax.
+- WildReceipt has no stated license: never commit or redistribute its images or labels.
+- Any new test that calls Vision or CoreText goes under the `VisionTests` serialized parent.
 
 ## Time-sensitive
 Nothing within a week.

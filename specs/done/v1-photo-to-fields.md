@@ -1,6 +1,6 @@
 # Spec: receipt-reader v1, photo to fields
 
-Drafted 2026-12-06 from a war room. Status: approved (Bryan, 2026-12-06).
+Drafted 2026-12-06 from a war room. Status: done (Bryan approved and shipped at Gate 2, 2026-12-06).
 Issue: bryanalarconn/receipt-reader#1
 Loadout: ios
 
@@ -37,21 +37,22 @@ A Swift package that takes one receipt photo and returns vendor, date, total and
   SKILLS: .agents/skills/write-swift/SKILL.md
 - [x] 6. Bryan: photograph about 30 of his own receipts with his iPhone (gas, groceries, hardware, restaurants, a few faded or crumpled), put them in `~/ReceiptPhotos/`, run step 5, and fix the draft answers. This step is Bryan's, not a builder's. Steps 1-5 do not wait for it.
   DONE 2026-12-06 with a public set instead (Bryan's call): 30 US receipts from WildReceipt in `~/ReceiptPhotos/`, labels from the dataset, hand-checked. See Run log.
-- [ ] 7. Tune the rules against the private set until `receipt-score` passes 90%. Every fix adds a plain-text unit test for the case it fixes, with the text made up (no real vendor names, addresses or card digits in tests). The synthetic set must stay at 100%.
+- [x] 7. Tune the rules against the private set until `receipt-score` passes 90%. Every fix adds a plain-text unit test for the case it fixes, with the text made up (no real vendor names, addresses or card digits in tests). The synthetic set must stay at 100%.
   SKILLS: .agents/skills/write-swift/SKILL.md
 
 ## Done when
 - [x] The package builds and all tests pass.
   CHECK: swift test 2>&1 | tail -1
   EXPECT: a line containing `passed` and no `failed`
-  OUTPUT: `✔ Test run with 30 tests in 10 suites passed after 0.538 seconds.` (critic, step 5 round 2; 3/3 runs)
+  OUTPUT: `✔ Test run with 39 tests in 12 suites passed after 0.541 seconds.` (critic, step 7 round 3; 3/3 runs)
 - [x] The synthetic set scores 100%.
   CHECK: swift run receipt-score --dir Tests/Fixtures/synthetic | tail -2
   EXPECT: `score: 20/20 (100%)` then `PASS`
-  OUTPUT: `score: 20/20 (100%)` / `PASS` (critic, step 5 round 2)
-- [ ] The private set passes on Bryan's Mac.
+  OUTPUT: `score: 20/20 (100%)` / `PASS` (orchestrator, step 7 round 3)
+- [x] The private set passes on Bryan's Mac.
   CHECK: swift run receipt-score --dir ~/ReceiptPhotos | tail -1
   EXPECT: `PASS`
+  OUTPUT: `PASS` (`score: 108/120 (90%)`, orchestrator, step 7 round 3; baseline was 90/120)
 - [x] No network code in the package.
   CHECK: grep -rnE "URLSession|Network\.framework|import Network" Sources | wc -l
   EXPECT: `0`
@@ -84,3 +85,7 @@ When every "Done when" box passes: move this file to `specs/done/`, close its is
 - 2026-12-06 step 6 (Bryan OK): WildReceipt (185 MB) downloaded to ~/ReceiptPhotos/wildreceipt-raw. 30 test-split receipts (>=500px, one date, one total) copied as wr-001..030.jpeg; expected.json built from its labels, source map in wildreceipt-sources.json. Labels need a hand pass: vendor text has spaces stripped, tax 0.00 vs none, two 0.00 totals.
 - 2026-12-06 step 6 label pass: swapped wr-004 (Dutch), wr-010 (Mexican), wr-018 ("NOT A RECEIPT", handwriting), wr-029 (comped $0.00) for 4 US receipts; vendor names set to the printed store name with spaces; tax rule kept: printed tax line = its value (0.00 included), no tax line = null. Open: wr-023 Grand Total 12.00, card charged 14.16 with tip; A1 unclear here, left 12.00.
 - 2026-12-06 wr-023 settled by Bryan: total stays 12.00 (last printed total; tip below it not added). Logged in decisions.md. Step 6 labels done.
+- 2026-12-06 step 7 baseline 90/120 (75%) FAIL. Planner wrote the step 7 plan (misses by file id only).
+- 2026-12-06 step 7 round 1: 5 fix groups kept, none reverted (label/amount row pairing + spaced decimals; tax label variants; tiered total labels excluding savings/cash/change; date codes; two-line vendor join + much-taller top line). Private 108/120 PASS, synthetic 20/20. Critic REDO: tests copied amounts and a date from the private labels.
+- 2026-12-06 step 7 round 2: test values made up, whole-value sweep 0 hits. Critic REDO: a doc comment held a real vendor name split in two.
+- 2026-12-06 step 7 round 3: comment fixed. Critic PASS (full privacy sweep 0 hits in current files; swift test 3/3, 39 tests). Private 108/120 (90%) PASS, exactly the line. Left: 12 misses, mostly OCR-garbled vendors; wr-002 total digit misread; wr-005 tax not in OCR; wr-006 vendor (leading number read as street number) and date; wr-009 vendor spacing (scorer); wr-014 total (tilt pairs total with cash row); wr-018 tax. Non-blocking risks: "10% off" row read as tax when no tax label; negative amount dropped; zero BALANCE picked when no TOTAL row; no tests for BEFORE TAX / PRE-TAX / EXCL.

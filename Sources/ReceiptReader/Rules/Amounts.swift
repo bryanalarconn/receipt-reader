@@ -1,10 +1,10 @@
 import Foundation
 
 enum Amounts {
-    /// "$1,234.56" -> 1234.56. Two-decimal amounts only, so "3.499" is not one.
+    /// "$1,234.56" -> 1234.56. A "-" before it makes it a discount, not an amount. Two-decimal amounts only, so "3.499" is not one. OCR sometimes leaves a space: "73. 52".
     static func find(in text: String) -> [Decimal] {
-        text.matches(of: /(?:^|[^\d.])\$?(\d[\d,]*\.\d{2})(?!\d)/).compactMap {
-            Decimal(string: String($0.output.1).replacing(",", with: ""), locale: Locale(identifier: "en_US_POSIX"))
+        text.matches(of: /(?:^|[^\d.\-])\$?(\d[\d,]*\.\s?\d{2})(?!\d)(?!\s*%)/).compactMap {
+            Decimal(string: String($0.output.1).replacing(",", with: "").replacing(" ", with: ""), locale: Locale(identifier: "en_US_POSIX"))
         }
     }
 

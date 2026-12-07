@@ -11,4 +11,17 @@ struct TaxRuleTests {
     func missing(rows: [String]) {
         #expect(TaxRule.pick(PlainText.lines(rows)) == nil)
     }
+
+    @Test(arguments: [
+        (["Store", "TAXES:|$0.00", "TOTAL|9.00"], "0.00"),
+        (["Store", "Subtotal|9.00", "Total Taxes|$0.37", "Grand Total|9.37"], "0.37"),
+        (["Store", "TAX2|$1.72", "CR CARD|$38.46"], "1.72"),
+        (["Store", "Sales Tax 8.25%|1.28", "TOTAL|9.00"], "1.28"),
+        (["Store", "Item 27.45 HST", "HST|0.77", "TOTAL|4.88"], "0.77"),
+        (["Store", "Sub w/Tax:|31.48", "Total:|31.48", "Tax:|2.36"], "2.36"),
+        (["Store", "Subtotal|8.14", "7.0% - Town|0.57", "Total Due|8.71"], "0.57"),
+    ])
+    func variants(rows: [String], expected: String) {
+        #expect(TaxRule.pick(PlainText.lines(rows))?.value == expected)
+    }
 }
