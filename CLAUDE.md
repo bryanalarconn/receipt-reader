@@ -29,7 +29,7 @@ This file is a map, not a brain. Keep it under ~100 lines.
 - Plans live in files, not chats.
 - Git: no work on `main`. Every change goes on its own branch in its own worktree (`git worktree add ../<repo>-<topic> -b <type>/<topic>`), merges by PR ("Closes #N" moves its card), then the land-mode shipper deletes the worktree and branch and the main folder runs `git pull`. The floor hook refuses commits on `main`/`master`.
 - No secrets or customer details in records.
-- Score floor: any change under `Sources/ReceiptReader/Rules/` or `Sources/ReceiptReader/TextLayer/` runs `swift run receipt-score --dir ~/ReceiptPhotos --floor 108` before landing; the shipper refuses to land on FAIL.
+- Score floor: any change under `Sources/ReceiptReader/Rules/` or `Sources/ReceiptReader/TextLayer/` runs `swift run receipt-score --dir ~/ReceiptPhotos --floor 108 --items-floor 99` before landing; the shipper refuses to land on FAIL.
 
 The project's check. Verify-on-stop makes the agent run it before saying done after code changes.
 Serious projects (own PR and CI rules) add a line `Index: own` so their journal index lives in the project.

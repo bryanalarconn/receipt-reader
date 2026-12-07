@@ -5,16 +5,17 @@ An on-device receipt reader for iOS 17+ and macOS 14+ (Swift package, Apple Visi
 ## JSON shape
 
 ```json
-{"schemaVersion":1,
+{"schemaVersion":2,
  "vendor":{"value":"Corner Cafe","confidence":0.92},
  "date":{"value":"2026-03-14","confidence":0.88},
  "total":{"value":"12.34","confidence":0.95},
  "tax":{"value":"0.98","confidence":0.7},
- "lineItems":null,
+ "lineItems":[{"name":"Cafe Latte","price":"4.50","confidence":0.9},
+              {"name":"Blueberry Muffin","price":"3.25","confidence":0.85}],
  "paymentMethod":null}
 ```
 
-A missing field is `value: null, confidence: 0`. Money is a decimal string. Details: `docs/contract.md`, schema: `schema/receipt.v1.schema.json`.
+A missing field is `value: null, confidence: 0`. Money is a decimal string. Details: `docs/contract.md`, schema: `schema/receipt.v2.schema.json`.
 
 ## Usage
 

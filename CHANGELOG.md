@@ -1,3 +1,12 @@
+## sprint-5 — 2026-12-07
+
+Spec: line-items (issue 18). Spec moved to done.
+- Contract v2: lineItems is an array of {name, price, confidence}, [] when none are found; schemaVersion 2; new schema/receipt.v2.schema.json (v1 schema kept).
+- Item rule: rows above the subtotal or total that end in a price become items. Total, subtotal, tax, change, tip and discount rows are skipped.
+- receipt-score: prints items: X/Y and extra: N when expected-items.json is in --dir; new --items-floor N. Output is unchanged with no items file.
+- Tests: 72 tests in 14 suites (was 51). Synthetic receipts carry item expectations.
+- Private set: 108/120 (90%) on four fields, items 99/107, PASS at --floor 108 --items-floor 99.
+
 ## sprint-4 — 2026-12-06
 
 Spec: swift-test-ci (issue 14). Spec moved to done.

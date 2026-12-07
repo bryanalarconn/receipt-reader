@@ -8,23 +8,43 @@ public struct ScoreReport: Sendable {
     public var correct: Int
     public var total: Int
     public var floor: Int? = nil
+    public var itemLines: [String] = []
+    public var itemsCorrect: Int? = nil  // nil: no expected-items.json
+    public var itemsTotal = 0
+    public var itemsExtra = 0
+    public var itemsFloor: Int? = nil
     public var passed: Bool {
-        if let floor { return correct >= floor }
-        return correct * 10 >= total * 9
+        let fields = floor.map { correct >= $0 } ?? (correct * 10 >= total * 9)
+        guard let itemsFloor else { return fields }
+        guard let itemsCorrect else { return false }
+        return fields && itemsCorrect >= itemsFloor
     }
     public var summaryLines: [String] {
         let pct = total == 0 ? 0 : correct * 100 / total
-        return warnings + misses + ["score: \(correct)/\(total) (\(pct)%)", passed ? "PASS" : "FAIL"]
+        var items: [String] = []
+        if let itemsCorrect { items = ["items: \(itemsCorrect)/\(itemsTotal)", "extra: \(itemsExtra)"] }
+        return warnings + misses + itemLines + ["score: \(correct)/\(total) (\(pct)%)"] + items + [passed ? "PASS" : "FAIL"]
     }
 }
 
-nonisolated(nonsending) public func scoreFolder(_ dir: URL, floor: Int? = nil, read: (CGImage) async throws -> ReceiptResult) async throws -> ScoreReport {
+nonisolated(nonsending) public func scoreFolder(_ dir: URL, floor: Int? = nil, itemsFloor: Int? = nil, read: (CGImage) async throws -> ReceiptResult) async throws -> ScoreReport {
     let expected = try JSONDecoder().decode(
         ExpectedFile.self, from: Data(contentsOf: dir.appendingPathComponent("expected.json")))
     let exts: Set<String> = ["jpg", "jpeg", "heic", "png"]
     let onDisk = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         .filter { exts.contains(($0 as NSString).pathExtension.lowercased()) }
-    var report = ScoreReport(misses: [], warnings: [], correct: 0, total: 0, floor: floor)
+    var report = ScoreReport(misses: [], warnings: [], correct: 0, total: 0, floor: floor, itemsFloor: itemsFloor)
+    let itemsURL = dir.appendingPathComponent("expected-items.json")
+    var expectedItems: ExpectedItemsFile?
+    if FileManager.default.fileExists(atPath: itemsURL.path) {
+        expectedItems = try JSONDecoder().decode(ExpectedItemsFile.self, from: Data(contentsOf: itemsURL))
+        report.itemsCorrect = 0
+        for name in expectedItems!.keys.sorted() where expected[name] == nil {
+            report.warnings.append("WARN \(name): in expected-items.json, not in expected.json")
+        }
+    } else if itemsFloor != nil {
+        report.warnings.append("WARN --items-floor set, no expected-items.json")
+    }
     for name in onDisk.sorted() where expected[name] == nil {
         report.warnings.append("WARN \(name): no entry in expected.json")
     }
@@ -45,6 +65,21 @@ nonisolated(nonsending) public func scoreFolder(_ dir: URL, floor: Int? = nil, r
             // An unreadable image is always a miss, even for an expected null.
             if ok && result != nil { report.correct += 1 } else {
                 report.misses.append("MISS \(name) \(field): expected \(exp ?? "null") got \(got ?? "null")")
+            }
+        }
+        if let want = expectedItems?[name] {
+            var unused = result?.lineItems ?? []
+            var matched = 0
+            for w in want {
+                if let j = unused.firstIndex(where: { FieldMatch.money(expected: w.price, got: $0.price) && FieldMatch.itemName(expected: w.name, got: $0.name) }) {
+                    unused.remove(at: j); matched += 1
+                }
+            }
+            report.itemsCorrect! += matched
+            report.itemsTotal += want.count
+            report.itemsExtra += unused.count
+            if matched < want.count || !unused.isEmpty {
+                report.itemLines.append("ITEMS \(name): \(matched)/\(want.count) extra \(unused.count)")
             }
         }
     }

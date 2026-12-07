@@ -1,13 +1,22 @@
 import Foundation
 
-public enum ToolArgumentError: Error, Equatable { case badFloor(String) }
+public enum ToolArgumentError: Error, Equatable { case badFloor(String), badItemsFloor(String) }
 
 public enum ToolArguments {
     /// `--floor N` (whole number, 0 or more), else nil. A bad value throws, never falls back.
     public static func floor(from args: [String]) throws -> Int? {
-        guard let i = args.firstIndex(of: "--floor") else { return nil }
+        try count(flag: "--floor", args) { .badFloor($0) }
+    }
+
+    /// `--items-floor N`, same rules as `--floor`.
+    public static func itemsFloor(from args: [String]) throws -> Int? {
+        try count(flag: "--items-floor", args) { .badItemsFloor($0) }
+    }
+
+    private static func count(flag: String, _ args: [String], bad: (String) -> ToolArgumentError) throws -> Int? {
+        guard let i = args.firstIndex(of: flag) else { return nil }
         let raw = i + 1 < args.count ? args[i + 1] : ""
-        guard let n = Int(raw), n >= 0, raw.allSatisfy(\.isNumber) else { throw ToolArgumentError.badFloor(raw) }
+        guard let n = Int(raw), n >= 0, raw.allSatisfy(\.isNumber) else { throw bad(raw) }
         return n
     }
 

@@ -8,6 +8,9 @@ struct FieldMatchTests {
     @Test(arguments: [("Acme Market", "ACME  MARKET, INC.", true), ("Acme Market", "ACME", false)])
     func vendor(e: String, g: String, ok: Bool) { #expect(FieldMatch.vendor(expected: e, got: g) == ok) }
 
+    @Test(arguments: [("Green Tea", "GREEN  TEA 12oz", true), ("Green Tea", "GreenTea", true), ("Green Tea", "Green", false), ("", "Green", false)])
+    func itemName(e: String, g: String, ok: Bool) { #expect(FieldMatch.itemName(expected: e, got: g) == ok) }
+
     @Test func date() {
         #expect(FieldMatch.date(expected: "2026-11-14", got: "2026-11-14"))
         #expect(!FieldMatch.date(expected: "2026-11-14", got: "2026-11-15"))
