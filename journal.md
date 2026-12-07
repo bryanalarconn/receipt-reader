@@ -2,6 +2,9 @@
 
 The reasoning behind decisions, newest first. `/handoff` adds an entry; `/pickup` reads the top three.
 
+## 2026-12-06 · line-items: war room to spec
+Picked up with four later rounds to choose from; Bryan chose line items. QuickInvoice is the user, and it needs only a name and a price per item, so quantity and unit price are out. Quality is measured the same way as the other fields: the 30 private receipts get an item answer key built from WildReceipt's own item and price labels, the first score becomes an items floor, and the 108 floor must still pass. Each item carries one confidence so QuickInvoice can flag shaky ones. The round changes only receipt-reader; making QuickInvoice read the items stays its own round. The spec reuses the `lineItems` slot from v1 with a schemaVersion bump to 2, returns `[]` when no items are found, and reports invented items as a separate count without lowering the score. Step 1 stops for Bryan to check per-receipt item counts before any code. Open: how well name-price pairing by row works on the raw labels.
+
 ## 2026-12-06 · test check required on main
 Picked up with two options: make the CI check required on `main`, or start a later round. Bryan chose to make it required. `main` had no protection before. The check is pinned to the GitHub Actions app, so a check of the same name from another app cannot satisfy it. The branch does not need to be up to date before merging, no reviews are required, and admins are not held to it, which keeps `gh pr merge --admin` as an emergency override. Turning protection on also blocks force pushes and deleting `main`. The settings were read back and matched. The cost is about 50s of CI on every PR, records-only ones too. The score floor still runs only locally. Open: which later round comes next, and still no margin over 108.
 
