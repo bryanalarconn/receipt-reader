@@ -22,7 +22,7 @@ enum DateRule {
         func year(_ s: Substring) -> Int { s.count == 2 ? 2000 + Int(s)! : Int(s)! }
         func month(_ s: Substring) -> Int { months.firstIndex(of: s.lowercased())! + 1 }
 
-        for m in text.matches(of: /(?:^|\D)(\d{1,2})[\/-](\d{1,2})[\/-](\d{4}|\d{2})(?!\d)/) {
+        for m in text.matches(of: /(?:^|[^\d\/-])(\d{1,2})[\/-](\d{1,2})[\/-](\d{4}|\d{2})(?!\d|[\/-]\d)/) {
             add(m.1, text, year(m.3), Int(m.1)!, Int(m.2)!)
         }
         for m in text.matches(of: /(?:^|\D)(\d{4})-(\d{2})-(\d{2})(?!\d)/) {

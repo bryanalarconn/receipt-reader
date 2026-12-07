@@ -14,3 +14,5 @@ One line each: date | decision | why
 - 2026-12-06 | `total` = the last printed total line; a tip written below it with no new total is not added (refines A1) | wr-023: Bryan kept 12.00
 - 2026-12-06 | Step 6 private set = 30 US receipts from the public WildReceipt set, not Bryan's own photos | Bryan's call; quicker, labels come with it; no stated license, so kept local only
 - 2026-12-06 | Private-set tax label: printed tax line = its value (`0.00` included), no tax line = `null` | matches what the reader can see on the receipt
+- 2026-12-06 | v1 passes: private set 108/120 (90%) with rules only, no trained model; spec `v1-photo-to-fields` done | step 7 tuning reached the line; Bryan's "Approve and ship" at Gate 2
+- 2026-12-06 | Rule tests use made-up values only, swept against the private labels (names, name parts, amounts, dates) | two critic REDOs caught copied values; the sweep stays outside the repo

@@ -1,3 +1,15 @@
+## sprint-2 — 2026-12-06
+
+Spec: v1-photo-to-fields, step 7 (v1 rule tuning). Spec moved to done.
+- Rules tuned: label and amount pairing across rows, including spaced decimals.
+- Tax: label variants and rate rows.
+- Total: tiered total labels, excluding savings, cash and change lines.
+- Date: long codes no longer read as dates.
+- Vendor: two-line vendor names, and a much-taller top line.
+- Private set (Bryan's photos, not published): 90/120 (75%) -> 108/120 (90%) PASS.
+- Synthetic set: 20/20 (100%) PASS.
+- 39 tests.
+
 ## sprint-1 — 2026-12-06
 
 Spec: v1-photo-to-fields, steps 1-5.
