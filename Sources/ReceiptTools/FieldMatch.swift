@@ -16,6 +16,12 @@ public enum FieldMatch {
         return e == g || g.contains(e)
     }
 
+    /// Like `vendor`, with spaces ignored: raw boxes often run the words together.
+    public static func itemName(expected: String, got: String) -> Bool {
+        let e = normalize(expected).filter { $0 != " " }, g = normalize(got).filter { $0 != " " }
+        return !e.isEmpty && g.contains(e)
+    }
+
     private static func normalize(_ s: String) -> String {
         let kept = s.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }
         return kept.split(separator: " ").joined(separator: " ")

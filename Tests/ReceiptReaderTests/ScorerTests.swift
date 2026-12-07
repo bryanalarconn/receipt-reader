@@ -72,4 +72,82 @@ struct ScorerTests {
         let pngs = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".png") }
         #expect(Set(exp.keys) == Set(pngs) && pngs.count == 5)
     }
+
+    // MARK: items (made-up values)
+
+    func writeItems(_ dir: URL, _ items: [ExpectedItem]) throws {
+        let file: ExpectedItemsFile = ["r0.png": items]
+        try JSONEncoder().encode(file).write(to: dir.appendingPathComponent("expected-items.json"))
+    }
+
+    func withItems(_ items: [(String, String)]) -> ReceiptResult {
+        let r = result(wrong: 0)
+        return ReceiptResult(vendor: r.vendor, date: r.date, total: r.total, tax: r.tax,
+                             lineItems: items.map { ReceiptLineItem(name: $0.0, price: $0.1, confidence: 1) })
+    }
+
+    let two = [ExpectedItem(name: "Milk", price: "4.37"), ExpectedItem(name: "Bread", price: "6.21")]
+
+    func itemReport(read: [(String, String)], expected: [ExpectedItem]? = nil, itemsFloor: Int? = nil,
+                    floor: Int? = nil, wrong: Int = 0) async throws -> ScoreReport {
+        let dir = try makeDir(1)
+        try writeItems(dir, expected ?? two)
+        let got = withItems(read)
+        return try await scoreFolder(dir, floor: floor, itemsFloor: itemsFloor) { _ in
+            ReceiptResult(vendor: result(wrong: wrong).vendor, date: got.date, total: got.total, tax: got.tax, lineItems: got.lineItems)
+        }
+    }
+
+    @Test func itemsAllMatch() async throws {
+        let r = try await itemReport(read: [("Milk", "4.37"), ("Bread", "6.21")])
+        #expect(r.summaryLines.suffix(4) == ["score: 4/4 (100%)", "items: 2/2", "extra: 0", "PASS"])
+    }
+
+    @Test func itemWrongPriceIsMiss() async throws {
+        let r = try await itemReport(read: [("Milk", "4.37"), ("Bread", "6.22")])
+        #expect(r.itemsCorrect == 1 && r.itemsTotal == 2 && r.itemsExtra == 1)
+        #expect(r.itemLines == ["ITEMS r0.png: 1/2 extra 1"])
+    }
+
+    @Test func itemNameIgnoresSpacing() async throws {
+        let r = try await itemReport(read: [("WHOLEMILK 1L", "4.37"), ("Bre ad", "6.21")])
+        #expect(r.itemsCorrect == 2)
+    }
+
+    @Test func oneReadItemClaimsOnlyOneExpected() async throws {
+        let twin = [ExpectedItem(name: "Milk", price: "4.37"), ExpectedItem(name: "Milk", price: "4.37")]
+        let r = try await itemReport(read: [("Milk", "4.37")], expected: twin)
+        #expect(r.itemsCorrect == 1 && r.itemsTotal == 2 && r.itemsExtra == 0)
+    }
+
+    @Test func inventedItemsAreExtra() async throws {
+        let r = try await itemReport(read: [("Milk", "4.37"), ("Bread", "6.21"), ("Gum", "5.19")])
+        #expect(r.itemsCorrect == 2 && r.itemsExtra == 1)
+        #expect(r.summaryLines.suffix(2).first == "extra: 1")
+    }
+
+    @Test(arguments: [(2, "PASS"), (3, "FAIL")])
+    func itemsFloorDecides(floor: Int, verdict: String) async throws {
+        let r = try await itemReport(read: [("Milk", "4.37"), ("Bread", "6.21")], itemsFloor: floor)
+        #expect(r.summaryLines.last == verdict)
+    }
+
+    @Test func fieldFailStaysFailWhenItemsFloorPasses() async throws {
+        let r = try await itemReport(read: [("Milk", "4.37"), ("Bread", "6.21")], itemsFloor: 1, floor: 4, wrong: 1)
+        #expect(r.summaryLines.last == "FAIL")
+    }
+
+    @Test func itemsFloorWithoutFileFails() async throws {
+        let r = try await scoreFolder(try makeDir(1), itemsFloor: 0) { _ in result(wrong: 0) }
+        #expect(r.summaryLines.last == "FAIL" && r.summaryLines.first == "WARN --items-floor set, no expected-items.json")
+        #expect(!r.summaryLines.contains { $0.hasPrefix("items:") })
+    }
+
+    @Test func itemsFloorArgument() throws {
+        #expect(try ToolArguments.itemsFloor(from: ["--floor", "108", "--items-floor", "7"]) == 7)
+        #expect(try ToolArguments.itemsFloor(from: ["--floor", "108"]) == nil)
+        for args in [["--items-floor"], ["--items-floor", "abc"], ["--items-floor", "-1"], ["--items-floor", "1.5"]] {
+            #expect(throws: ToolArgumentError.self) { try ToolArguments.itemsFloor(from: args) }
+        }
+    }
 }

@@ -26,18 +26,42 @@ public struct ReceiptField: Codable, Sendable, Equatable {
     }
 }
 
+public struct ReceiptLineItem: Codable, Sendable, Equatable {
+    public let name: String
+    public let price: String
+    public let confidence: Double
+
+    public init(name: String, price: String, confidence: Double) {
+        self.name = name
+        self.price = price
+        self.confidence = (min(max(confidence, 0), 1) * 100).rounded() / 100
+    }
+
+    private enum CodingKeys: String, CodingKey { case name, price, confidence }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(name: try c.decode(String.self, forKey: .name),
+                  price: try c.decode(String.self, forKey: .price),
+                  confidence: try c.decode(Double.self, forKey: .confidence))
+    }
+}
+
 public struct ReceiptResult: Codable, Sendable, Equatable {
     public let schemaVersion: Int
     public let vendor, date, total, tax: ReceiptField
+    public let lineItems: [ReceiptLineItem]
 
     public static let empty = ReceiptResult(vendor: .missing, date: .missing, total: .missing, tax: .missing)
 
-    public init(vendor: ReceiptField, date: ReceiptField, total: ReceiptField, tax: ReceiptField) {
-        schemaVersion = 1
+    public init(vendor: ReceiptField, date: ReceiptField, total: ReceiptField, tax: ReceiptField,
+                lineItems: [ReceiptLineItem] = []) {
+        schemaVersion = 2
         self.vendor = vendor
         self.date = date
         self.total = total
         self.tax = tax
+        self.lineItems = lineItems
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -51,9 +75,10 @@ public struct ReceiptResult: Codable, Sendable, Equatable {
         date = try c.decode(ReceiptField.self, forKey: .date)
         total = try c.decode(ReceiptField.self, forKey: .total)
         tax = try c.decode(ReceiptField.self, forKey: .tax)
-        guard try c.decodeNil(forKey: .lineItems), try c.decodeNil(forKey: .paymentMethod) else {
-            throw DecodingError.dataCorruptedError(forKey: .lineItems, in: c,
-                debugDescription: "lineItems and paymentMethod must be null in v1")
+        lineItems = try c.decode([ReceiptLineItem].self, forKey: .lineItems)
+        guard try c.decodeNil(forKey: .paymentMethod) else {
+            throw DecodingError.dataCorruptedError(forKey: .paymentMethod, in: c,
+                debugDescription: "paymentMethod must be null in v2")
         }
     }
 
@@ -64,7 +89,7 @@ public struct ReceiptResult: Codable, Sendable, Equatable {
         try c.encode(date, forKey: .date)
         try c.encode(total, forKey: .total)
         try c.encode(tax, forKey: .tax)
-        try c.encodeNil(forKey: .lineItems)
+        try c.encode(lineItems, forKey: .lineItems)
         try c.encodeNil(forKey: .paymentMethod)
     }
 

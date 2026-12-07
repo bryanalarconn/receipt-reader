@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "receipt.v2.schema.json",
+  "title": "Receipt reader result, schema version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "vendor", "date", "total", "tax", "lineItems", "paymentMethod"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "vendor": { "$ref": "#/$defs/textField" },
+    "date": { "$ref": "#/$defs/dateField" },
+    "total": { "$ref": "#/$defs/moneyField" },
+    "tax": { "$ref": "#/$defs/moneyField" },
+    "lineItems": { "type": "array", "items": { "$ref": "#/$defs/lineItem" } },
+    "paymentMethod": { "type": "null" }
+  },
+  "$defs": {
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "lineItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "price", "confidence"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "price": { "type": "string", "pattern": "^\\d+\\.\\d{2}$" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "textField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "dateField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "moneyField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence"],
+      "properties": {
+        "value": { "type": ["string", "null"], "pattern": "^\\d+\\.\\d{2}$" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    }
+  }
+}

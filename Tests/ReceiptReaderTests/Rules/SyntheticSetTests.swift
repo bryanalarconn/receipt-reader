@@ -1,5 +1,6 @@
 import Foundation
 import ReceiptTools
+import SyntheticRender
 import Testing
 @testable import ReceiptReader
 
@@ -17,6 +18,12 @@ extension VisionTests {
         #expect(FieldMatch.date(expected: e.date, got: r.date.value))
         #expect(FieldMatch.money(expected: e.total, got: r.total.value))
         #expect(FieldMatch.money(expected: e.tax, got: r.tax.value))
+        let items = try #require(syntheticReceipts.first { $0.file == name }).items
+        #expect(r.lineItems.count == items.count)
+        for (got, want) in zip(r.lineItems, items) {
+            #expect(FieldMatch.money(expected: want.price, got: got.price))
+            #expect(FieldMatch.itemName(expected: want.name, got: got.name))
+        }
         if name == "grocery.png" { try assertMatchesSchema(r.jsonData()) }
     }
 }
