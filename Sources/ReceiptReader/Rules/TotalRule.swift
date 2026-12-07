@@ -6,15 +6,18 @@ enum TotalRule {
 
     static func pick(_ lines: [TextLine]) -> Candidate? {
         let rows = Rows.group(lines)
-        var hit: (amount: Decimal, line: TextLine)?
+        var hit: (amount: Decimal, line: TextLine)?, zero: (amount: Decimal, line: TextLine)?
         // A plain TOTAL beats AMOUNT DUE / BALANCE, which read zero after the payment.
         for pattern in ["\\bTOTAL\\b", "\\b(AMOUNT DUE|BALANCE)\\b"] where hit == nil {
             guard let word = try? Regex(pattern).ignoresCase() else { continue }
             for row in rows.reversed() {
                 let text = row.map(\.text).joined(separator: " ")
-                if text.contains(/\bSUB\.?[ -]?TOTAL\b/.ignoresCase()) || isTaxRow(text) { continue }
-                hit = Amounts.labeled(row) { $0.contains(word) && !$0.contains(notATotal) }
-                if hit != nil { break }
+                if text.contains(/\bSUB\.?[ -]?TOTAL\b/.ignoresCase()) || isTaxRow(text) || isBeforeTaxRow(text) { continue }
+                guard let found = Amounts.labeled(row, { $0.contains(word) && !$0.contains(notATotal) }) else { continue }
+                // A zero AMOUNT DUE / BALANCE is the post-payment line: keep looking up the page.
+                if found.amount == 0, pattern != "\\bTOTAL\\b" { zero = zero ?? found; continue }
+                hit = found
+                break
             }
         }
         if let hit {
@@ -22,8 +25,9 @@ enum TotalRule {
         }
         var best: (amount: Decimal, line: TextLine)?
         for line in lines where line.box.y + line.box.height / 2 >= 0.5 {
-            for a in Amounts.find(in: line.text) where best == nil || a > best!.amount { best = (a, line) }
+            for a in Amounts.find(in: line.text) where a >= 0 && (best == nil || a > best!.amount) { best = (a, line) }
         }
-        return best.map { Candidate(value: MoneyString.format($0.amount), confidence: $0.line.confidence * RuleStrength.fallback) }
+        if let best { return Candidate(value: MoneyString.format(best.amount), confidence: best.line.confidence * RuleStrength.fallback) }
+        return zero.map { Candidate(value: MoneyString.format($0.amount), confidence: $0.line.confidence * RuleStrength.labeled) }
     }
 }

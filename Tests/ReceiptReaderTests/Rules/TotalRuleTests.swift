@@ -21,6 +21,39 @@ struct TotalRuleTests {
         #expect(TotalRule.pick(PlainText.lines(rows))?.value == expected)
     }
 
+    @Test(arguments: [
+        (["Store", "a", "b", "Item|6.40", "Refund|(18.25)", "Item|7.15"], "7.15"),
+        (["Store", "Coupon|4.10-", "TOTAL|14.60"], "14.60"),
+    ])
+    func negativeIsNeverTheTotal(rows: [String], expected: String) {
+        #expect(TotalRule.pick(PlainText.lines(rows))?.value == expected)
+    }
+
+    @Test(arguments: [
+        (["Store", "TOTAL|23.80", "Card|23.80", "BALANCE|0.00"], "23.80"),
+        (["Store", "AMOUNT DUE|23.80", "Card|23.80", "BALANCE|0.00"], "23.80"),
+        (["Store", "a", "b", "Item|6.40", "Item|17.40", "BALANCE|0.00"], "17.40"),
+        (["Store", "BALANCE|0.00"], "0.00"),
+    ])
+    func zeroBalance(rows: [String], expected: String) {
+        #expect(TotalRule.pick(PlainText.lines(rows))?.value == expected)
+    }
+
+    @Test func zeroBalanceFallbackIsLessConfident() throws {
+        let fb = try #require(TotalRule.pick(PlainText.lines(["Store", "a", "b", "Item|6.40", "Item|17.40", "BALANCE|0.00"])))
+        let labeled = try #require(TotalRule.pick(PlainText.lines(["Store", "TOTAL|17.40"])))
+        #expect(fb.confidence < labeled.confidence)
+    }
+
+    @Test(arguments: [
+        ["Store", "TOTAL|19.49", "TOTAL EXCL TAX|18.00"],
+        ["Store", "TOTAL|19.49", "PRE-TAX TOTAL|18.00"],
+        ["Store", "Total before tax|18.00", "Tax|1.49", "Total|19.49"],
+    ])
+    func beforeTaxIsNotTotal(rows: [String]) {
+        #expect(TotalRule.pick(PlainText.lines(rows))?.value == "19.49")
+    }
+
     @Test func fallbackLargestBottomAmountWithLowerConfidence() throws {
         let rows = ["Store", "Top 99.00", "a", "b", "Item|5.00", "Item|8.50"]
         let fb = try #require(TotalRule.pick(PlainText.lines(rows)))

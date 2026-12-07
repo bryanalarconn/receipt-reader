@@ -7,20 +7,24 @@ public struct ScoreReport: Sendable {
     public var warnings: [String]
     public var correct: Int
     public var total: Int
-    public var passed: Bool { correct * 10 >= total * 9 }
+    public var floor: Int? = nil
+    public var passed: Bool {
+        if let floor { return correct >= floor }
+        return correct * 10 >= total * 9
+    }
     public var summaryLines: [String] {
         let pct = total == 0 ? 0 : correct * 100 / total
         return warnings + misses + ["score: \(correct)/\(total) (\(pct)%)", passed ? "PASS" : "FAIL"]
     }
 }
 
-nonisolated(nonsending) public func scoreFolder(_ dir: URL, read: (CGImage) async throws -> ReceiptResult) async throws -> ScoreReport {
+nonisolated(nonsending) public func scoreFolder(_ dir: URL, floor: Int? = nil, read: (CGImage) async throws -> ReceiptResult) async throws -> ScoreReport {
     let expected = try JSONDecoder().decode(
         ExpectedFile.self, from: Data(contentsOf: dir.appendingPathComponent("expected.json")))
     let exts: Set<String> = ["jpg", "jpeg", "heic", "png"]
     let onDisk = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         .filter { exts.contains(($0 as NSString).pathExtension.lowercased()) }
-    var report = ScoreReport(misses: [], warnings: [], correct: 0, total: 0)
+    var report = ScoreReport(misses: [], warnings: [], correct: 0, total: 0, floor: floor)
     for name in onDisk.sorted() where expected[name] == nil {
         report.warnings.append("WARN \(name): no entry in expected.json")
     }
