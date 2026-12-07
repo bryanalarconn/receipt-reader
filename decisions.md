@@ -11,3 +11,6 @@ One line each: date | decision | why
 - 2026-12-06 | Tests that call Vision or CoreText run one at a time under a `@Suite(.serialized)` parent (`VisionTests`); other tests copy committed PNGs instead of rendering; no lock in the library | parallel tests blocked every Swift cooperative thread in synchronous Vision/CoreText calls and `swift test` hung at 0% CPU (seen in a `sample`); an NSLock made it worse
 - 2026-12-06 | CLAUDE.md `Check:` set to `swift test` | package exists now; Bryan's yes at Gate 2
 - 2026-12-06 | Done-when "no real photos" check waived for `.agents/skills/performance-profiling/demo/preview.jpg` | Quartermaster gear from the stamp, not a receipt; Bryan's yes at Gate 2
+- 2026-12-06 | `total` = the last printed total line; a tip written below it with no new total is not added (refines A1) | wr-023: Bryan kept 12.00
+- 2026-12-06 | Step 6 private set = 30 US receipts from the public WildReceipt set, not Bryan's own photos | Bryan's call; quicker, labels come with it; no stated license, so kept local only
+- 2026-12-06 | Private-set tax label: printed tax line = its value (`0.00` included), no tax line = `null` | matches what the reader can see on the receipt
