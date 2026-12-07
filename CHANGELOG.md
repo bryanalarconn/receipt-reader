@@ -1,3 +1,9 @@
+## sprint-4 — 2026-12-06
+
+Spec: swift-test-ci (issue 14). Spec moved to done.
+- CI: GitHub Actions workflow swift-test (job test) runs swift test on a macos-26 runner for every pull request and every push to main (20-minute timeout, read-only token). First run: Swift 6.3.3, 51 tests in 13 suites passed.
+- CI does not run the score floor; the private set stays local and the floor stays 108.
+
 ## sprint-3 — 2026-12-06
 
 Spec: v1-hardening (issue 7). Spec moved to done.
