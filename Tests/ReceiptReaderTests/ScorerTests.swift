@@ -40,6 +40,25 @@ struct ScorerTests {
         #expect(r.summaryLines.suffix(2) == [line, verdict])
     }
 
+    @Test(arguments: [(3, 17, "PASS"), (3, 18, "FAIL"), (2, 18, "PASS"), (2, 19, "FAIL")])
+    func floorDecidesVerdict(misses: Int, floor: Int, verdict: String) async throws {
+        var left = misses
+        let r = try await scoreFolder(try makeDir(5), floor: floor) { _ in
+            let k = min(left, 4); left -= k
+            return result(wrong: k)
+        }
+        #expect(r.summaryLines.last == verdict)
+        #expect(r.summaryLines.suffix(2).first == "score: \(20 - misses)/20 (\((20 - misses) * 5)%)")
+    }
+
+    @Test func floorArgument() throws {
+        #expect(try ToolArguments.floor(from: ["receipt-score", "--dir", "x", "--floor", "108"]) == 108)
+        #expect(try ToolArguments.floor(from: ["receipt-score"]) == nil)
+        for args in [["--floor"], ["--floor", "abc"], ["--floor", "-1"], ["--floor", "10.5"]] {
+            #expect(throws: ToolArgumentError.self) { try ToolArguments.floor(from: args) }
+        }
+    }
+
     @Test func missingImageCostsFour() async throws {
         let dir = try makeDir(1)
         try FileManager.default.removeItem(at: dir.appendingPathComponent("r0.png"))

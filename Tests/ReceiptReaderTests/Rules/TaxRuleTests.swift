@@ -24,4 +24,26 @@ struct TaxRuleTests {
     func variants(rows: [String], expected: String) {
         #expect(TaxRule.pick(PlainText.lines(rows))?.value == expected)
     }
+
+    @Test(arguments: [
+        ["Store", "Subtotal|20.00", "10% off|2.00", "Total|18.00"],
+        ["Store", "Subtotal|20.00", "Discount 15%|3.00", "Total|17.00"],
+        ["Store", "Subtotal|20.00", "10% Coupon|-2.00", "Total|18.00"],
+    ])
+    func percentDiscountIsNotTax(rows: [String]) {
+        #expect(TaxRule.pick(PlainText.lines(rows)) == nil)
+    }
+
+    @Test func taxLabelStillWinsOverPercentOff() {
+        #expect(TaxRule.pick(PlainText.lines(["Store", "Subtotal|20.00", "10% off|2.00", "TAX|1.44", "Total|19.44"]))?.value == "1.44")
+    }
+
+    @Test(arguments: ["TOTAL BEFORE TAX", "PRE-TAX TOTAL", "PRETAX", "PRE TAX", "TOTAL EXCL TAX", "EXCL. TAX", "TOTAL EXCLUDING GST"])
+    func beforeTaxIsNotTax(label: String) {
+        #expect(TaxRule.pick(PlainText.lines(["Store", "\(label)|18.00", "TOTAL|18.00"])) == nil)
+    }
+
+    @Test func realTaxAfterBeforeTaxLine() {
+        #expect(TaxRule.pick(PlainText.lines(["Store", "Total before tax|18.00", "Tax|1.49", "Total|19.49"]))?.value == "1.49")
+    }
 }

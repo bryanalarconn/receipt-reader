@@ -1,3 +1,12 @@
+## sprint-3 — 2026-12-06
+
+Spec: v1-hardening (issue 7). Spec moved to done.
+- Score floor: receipt-score --floor N. With it, PASS means at least N correct fields. CLAUDE.md rule: changes under the Rules and TextLayer folders run the floor command (floor 108) before landing.
+- Fixes: percent-discount rows no longer read as tax; negative amounts read as negative; a zero BALANCE no longer picked as total; before-tax and excl lines no longer picked as tax or total.
+- Tests: 51 tests in 13 suites (was 39).
+- Private set unchanged: 108/120 (90%) PASS at floor 108.
+- Look-only history sweep of the repo; nothing changed in the repo or its history.
+
 ## sprint-2 — 2026-12-06
 
 Spec: v1-photo-to-fields, step 7 (v1 rule tuning). Spec moved to done.
