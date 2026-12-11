@@ -29,6 +29,12 @@ struct ItemRuleTests {
 
     @Test func noTotalRowStillGivesItems() { #expect(items(["Store", "Pen|2.00", "Gum|1.35"]) == ["Pen=2.00", "Gum=1.35"]) }
 
+    @Test func priceModifierRowsFoldIntoTheItemAbove() {
+        #expect(items(["Store", "7615537205885 Cloud 6", "1000047771 PRLWH", "Regular Price:|$159.95", "VIP Discount:|($16.00)", "VIP Price:|$143.951", "Subtotal|$143.95", "Total|$155.11"])
+                == ["Cloud 6=143.95"])
+        #expect(items(["Store", "Pen|2.00", "Sale Price|1.50", "TOTAL|1.50"]) == ["Pen=1.50"])
+    }
+
     @Test func noLines() { #expect(ItemRule.pick([]).isEmpty) }
 
     @Test func confidenceIsSmallerLineTimesStrength() {

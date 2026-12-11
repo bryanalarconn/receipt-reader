@@ -1,4 +1,10 @@
 {
+  "discount.png" : {
+    "date" : "2025-09-08",
+    "tax" : "11.16",
+    "total" : "155.11",
+    "vendor" : "TRAIL RUNNER SPORTS"
+  },
   "gas.png" : {
     "date" : "2026-11-02",
     "tax" : "2.15",

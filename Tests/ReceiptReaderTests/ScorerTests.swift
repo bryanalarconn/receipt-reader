@@ -70,7 +70,7 @@ struct ScorerTests {
         let dir = RepoPaths.root().appendingPathComponent("Tests/Fixtures/synthetic")
         let exp = try JSONDecoder().decode(ExpectedFile.self, from: Data(contentsOf: dir.appendingPathComponent("expected.json")))
         let pngs = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".png") }
-        #expect(Set(exp.keys) == Set(pngs) && pngs.count == 5)
+        #expect(Set(exp.keys) == Set(pngs) && pngs.count == 6)
     }
 
     // MARK: items (made-up values)

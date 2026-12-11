@@ -9,7 +9,7 @@ extension VisionTests {
     static let dir = RepoPaths.root().appendingPathComponent("Tests/Fixtures/synthetic")
     static let today = Date(timeIntervalSince1970: 1_796_515_200)  // 2026-12-06 UTC
 
-    @Test(arguments: ["gas.png", "grocery.png", "hardware.png", "no-tax.png", "restaurant.png"])
+    @Test(arguments: ["discount.png", "gas.png", "grocery.png", "hardware.png", "no-tax.png", "restaurant.png"])
     func fixtureMatches(name: String) async throws {
         let expected = try JSONDecoder().decode(ExpectedFile.self, from: Data(contentsOf: Self.dir.appendingPathComponent("expected.json")))
         let e = try #require(expected[name])
