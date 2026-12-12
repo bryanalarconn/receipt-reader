@@ -23,6 +23,10 @@ struct VendorRuleTests {
         #expect(VendorRule.pick(lines)?.value == "Golden Spoon")
     }
 
+    @Test func threeLetterVendorIsKept() {
+        #expect(VendorRule.pick(PlainText.lines(["CVS", "PHARMACY", "TOTAL|5.00"]))?.value == "CVS")
+    }
+
     @Test func emptyPageIsMissing() { #expect(VendorRule.pick([]) == nil) }
 
     @Test func confidence() throws {

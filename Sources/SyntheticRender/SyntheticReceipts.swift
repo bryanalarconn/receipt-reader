@@ -50,4 +50,12 @@ public let syntheticReceipts: [SyntheticReceipt] = [
                r("Novel", "14.00"), r("Atlas", "22.50"), r(""), r("TOTAL", "36.50")],
         vendor: "QUIET CORNER BOOKS", date: "2026-08-27", total: "36.50", tax: nil,
         items: [i("Novel", "14.00"), i("Atlas", "22.50")]),
+    SyntheticReceipt(
+        file: "discount.png",
+        rows: [r("TRAIL RUNNER SPORTS"), r("1 Main Road"), r("www.trailrunnersports.com"), r("09/08/25"), r(""),
+               r("7615537205885 Cloud 6"), r("1000047771 PRLWH 8.5-B"),
+               r("Regular Price:", "$159.95"), r("VIP Discount:", "($16.00)"), r("VIP Price:", "$143.95T"), r(""),
+               r("Subtotal", "$143.95"), r("Sales Tax", "$11.16"), r("Total", "$155.11")],
+        vendor: "TRAIL RUNNER SPORTS", date: "2025-09-08", total: "155.11", tax: "11.16",
+        items: [i("Cloud 6", "143.95")]),
 ]
